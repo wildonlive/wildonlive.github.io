@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instagram connected · WildOnLive Uploader</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="style.css">
+<style>
+  .code { display: flex; gap: 10px; align-items: center; background: #fff; border-radius: 12px; padding: 14px 18px; margin: 18px 0; }
+  .code input { flex: 1; min-width: 0; border: 0; font: 15px ui-monospace, Menlo, monospace; background: transparent; }
+  .btn { padding: 10px 18px; border-radius: 999px; border: 0; background: var(--ink); color: #fff; font: 700 15px/1 inherit; font-family: inherit; cursor: pointer; }
+  .ok { color: #1a7f37; } .bad { color: var(--red); }
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <a class="logo" href="index.html"><img src="logo.png" alt="">WildOnLive</a>
+  <nav><a href="index.html">Home</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></nav>
+</div></header>
+
+<main>
+  <h1 class="page" id="title">Connecting…</h1>
+  <div id="body"></div>
+</main>
+
+<footer><div class="bar"><span>© 2026 WildOnLive</span>
+  <nav><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><a href="mailto:wildonlive01@gmail.com">Contact</a></nav>
+</div></footer>
+
+<script>
+  // This page never sends the code anywhere: the uploader on the owner's computer exchanges it.
+  const p = new URLSearchParams(location.search);
+  const title = document.getElementById("title"), body = document.getElementById("body");
+  const expected = null;  // Instagram sign-in is started by the uploader itself
+  if (p.get("error")) {
+    title.innerHTML = '<span class="bad">Instagram was not connected</span>';
+    body.textContent = (p.get("error_description") || p.get("error")) + ". You can close this page and try again.";
+  } else if (!p.get("code")) {
+    title.textContent = "Nothing to connect";
+    body.innerHTML = 'Start the connection from the WildOnLive Uploader.';
+  } else if (expected && p.get("state") !== expected) {
+    title.innerHTML = '<span class="bad">Security check failed</span>';
+    body.innerHTML = 'This sign-in did not start from this browser. Please <a href="connect.html">start again</a>.';
+  } else {
+    title.innerHTML = '<span class="ok">Instagram approved the connection</span>';
+    body.innerHTML = '<p>Last step: the WildOnLive Uploader on our computer finishes the connection with this one-time code. It expires in a few minutes and can only be used once.</p>' +
+      '<div class="code"><input id="c" readonly aria-label="One-time code"><button class="btn" id="copy">Copy</button></div>' +
+      '<p class="note">You can remove access any time in Instagram: Settings → Website permissions → Apps and websites.</p>';
+    const c = document.getElementById("c"); c.value = (p.get("code") || "").split("#")[0];
+    document.getElementById("copy").onclick = async () => {
+      await navigator.clipboard.writeText(c.value); document.getElementById("copy").textContent = "Copied";
+    };
+  }
+</script>
+</body>
+</html>
